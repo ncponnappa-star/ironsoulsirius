@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/layout';
 import { MemberAuthForm } from '@/components/auth/MemberAuthForm';
@@ -9,11 +8,6 @@ const LoginContent = () => {
   const navigate = useNavigate();
   const { user, loading } = useMemberAuth();
 
-  useEffect(() => {
-    if (!loading && user) {
-      navigate('/dashboard');
-    }
-  }, [user, loading, navigate]);
 
   if (loading) {
     return (
