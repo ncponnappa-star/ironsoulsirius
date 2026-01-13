@@ -48,8 +48,8 @@ export const PhoneVerification = ({ onVerified, onSkip }: PhoneVerificationProps
     try {
       const { data: session } = await supabase.auth.getSession();
       
-      const response = await supabase.functions.invoke('phone-verification/send', {
-        body: { phone },
+      const response = await supabase.functions.invoke('phone-verification', {
+        body: { action: 'send', phone },
         headers: session?.session?.access_token 
           ? { Authorization: `Bearer ${session.session.access_token}` }
           : undefined,
@@ -94,8 +94,8 @@ export const PhoneVerification = ({ onVerified, onSkip }: PhoneVerificationProps
     try {
       const { data: session } = await supabase.auth.getSession();
       
-      const response = await supabase.functions.invoke('phone-verification/verify', {
-        body: { phone, otp },
+      const response = await supabase.functions.invoke('phone-verification', {
+        body: { action: 'verify', phone, otp },
         headers: session?.session?.access_token 
           ? { Authorization: `Bearer ${session.session.access_token}` }
           : undefined,
@@ -130,8 +130,8 @@ export const PhoneVerification = ({ onVerified, onSkip }: PhoneVerificationProps
     try {
       const { data: session } = await supabase.auth.getSession();
       
-      const response = await supabase.functions.invoke('phone-verification/resend', {
-        body: { phone },
+      const response = await supabase.functions.invoke('phone-verification', {
+        body: { action: 'resend', phone },
         headers: session?.session?.access_token 
           ? { Authorization: `Bearer ${session.session.access_token}` }
           : undefined,
