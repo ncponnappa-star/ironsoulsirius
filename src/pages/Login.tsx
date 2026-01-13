@@ -28,7 +28,7 @@ const LoginContent = () => {
   return (
     <Layout>
       <div className="min-h-screen flex items-center justify-center py-12 px-4">
-        <Card className="w-full max-w-md border-border/50 bg-card/50 backdrop-blur">
+        <Card className="w-full max-w-md border-border bg-card">
           <CardContent className="pt-8 pb-8">
             <MemberAuthForm onSuccess={() => navigate('/dashboard')} />
           </CardContent>
