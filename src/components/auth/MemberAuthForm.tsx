@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/form';
 import { toast } from '@/hooks/use-toast';
 import { Eye, EyeOff } from 'lucide-react';
+import { PhoneVerification } from './PhoneVerification';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address' }),
@@ -38,6 +39,7 @@ interface MemberAuthFormProps {
 
 export const MemberAuthForm = ({ onSuccess }: MemberAuthFormProps) => {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [step, setStep] = useState<'auth' | 'phone-verify'>('auth');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -105,16 +107,45 @@ export const MemberAuthForm = ({ onSuccess }: MemberAuthFormProps) => {
     setIsLoading(false);
     toast({
       title: 'Account created!',
-      description: 'Welcome to Iron Soul.',
+      description: 'Now verify your phone number.',
+    });
+    
+    // Move to phone verification step
+    setStep('phone-verify');
+  };
+
+  const handlePhoneVerified = (phone: string) => {
+    toast({
+      title: 'Phone verified!',
+      description: 'Your account is now fully set up.',
+    });
+    onSuccess?.();
+  };
+
+  const handleSkipPhone = () => {
+    toast({
+      title: 'Welcome to Iron Soul!',
+      description: 'You can verify your phone later in settings.',
     });
     onSuccess?.();
   };
 
   const toggleMode = () => {
     setMode(mode === 'login' ? 'signup' : 'login');
+    setStep('auth');
     loginForm.reset();
     signupForm.reset();
   };
+
+  // Phone verification step
+  if (step === 'phone-verify') {
+    return (
+      <PhoneVerification 
+        onVerified={handlePhoneVerified}
+        onSkip={handleSkipPhone}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
