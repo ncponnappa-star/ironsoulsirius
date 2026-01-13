@@ -44,6 +44,12 @@ export const Header = () => {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-4">
+            <Link
+              to="/login"
+              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+            >
+              Sign In
+            </Link>
             <Link to="/intake">
               <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
                 Build My Plan
@@ -79,6 +85,13 @@ export const Header = () => {
                   {link.label}
                 </Link>
               ))}
+              <Link
+                to="/login"
+                className="text-base font-medium text-muted-foreground hover:text-primary transition-colors"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Sign In
+              </Link>
               <Link to="/intake" onClick={() => setIsMenuOpen(false)}>
                 <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 mt-2">
                   Build My Plan
