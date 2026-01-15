@@ -1,17 +1,19 @@
 import { Layout } from "@/components/layout";
 import {
-  MarketplaceHero,
-  BentoMarketplace,
+  HeroSection,
+  ValueProposition,
   HowItWorks,
+  WhoItsFor,
   FinalCTA,
 } from "@/components/home";
 
 const Index = () => {
   return (
     <Layout>
-      <MarketplaceHero />
-      <BentoMarketplace />
+      <HeroSection />
+      <ValueProposition />
       <HowItWorks />
+      <WhoItsFor />
       <FinalCTA />
     </Layout>
   );

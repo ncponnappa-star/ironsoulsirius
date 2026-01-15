@@ -3,8 +3,3 @@ export { ValueProposition } from "./ValueProposition";
 export { HowItWorks } from "./HowItWorks";
 export { WhoItsFor } from "./WhoItsFor";
 export { FinalCTA } from "./FinalCTA";
-export { MarketplaceHero } from "./MarketplaceHero";
-export { BentoMarketplace } from "./BentoMarketplace";
-export { BentoCarousel } from "./BentoCarousel";
-export { TrainerCard } from "./TrainerCard";
-export { ClientCard } from "./ClientCard";
