@@ -75,7 +75,7 @@ export function Settings({ onReset, showToast }: Props) {
           <button onClick={() => showToast('🤖 Recalculating targets...')} className="bg-white/5 border border-white/10 text-white/50 text-xs font-bold px-4 py-2 rounded-xl hover:bg-white/10 transition-colors">Recalc</button>
         </Row>
         <Row label="Protein Target" sub={`${plan?.protein_target || 218}g daily`}>
-          <span className="font-mono text-sm font-bold text-cyan-400">{plan?.protein_target || 218}g</span>
+          <span className="font-mono text-sm font-bold text-cyan-400">{String(plan?.protein_target || 218)}g</span>
         </Row>
         <Row label="Training Intensity">
           <span className="text-xs text-white/40">{(state.onboardData?.intensity as string) || 'Moderate'}</span>
