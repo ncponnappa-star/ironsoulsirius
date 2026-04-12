@@ -16,6 +16,9 @@ export default {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         display: ['Playfair Display', 'serif'],
+        syne: ['Syne', 'sans-serif'],
+        outfit: ['Outfit', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -61,6 +64,12 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        brand: {
+          accent: '#e8ff47',
+          bg: '#080810',
+          surface: '#12121f',
+          surface2: '#1a1a2e',
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -84,12 +93,22 @@ export default {
           from: { opacity: "0" },
           to: { opacity: "1" },
         },
+        slideUp: {
+          from: { transform: 'translateY(100%)', opacity: '0' },
+          to: { transform: 'translateY(0)', opacity: '1' },
+        },
+        slideDown: {
+          from: { transform: 'translateX(-50%) translateY(-120%)' },
+          to: { transform: 'translateX(-50%) translateY(0)' },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-up": "fade-up 0.6s ease-out forwards",
         "fade-in": "fade-in 0.6s ease-out forwards",
+        slideUp: 'slideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
+        slideDown: 'slideDown 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
       },
     },
   },
