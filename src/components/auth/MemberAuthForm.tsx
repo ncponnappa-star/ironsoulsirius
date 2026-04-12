@@ -57,23 +57,23 @@ export const MemberAuthForm = ({ onSuccess }: MemberAuthFormProps) => {
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
-    const result = await lovable.auth.signInWithOAuth('google', {
-      redirect_uri: window.location.origin,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin,
+      },
     });
+    setIsLoading(false);
 
-    if (result.error) {
-      setIsLoading(false);
+    if (error) {
       toast({
         title: 'Google sign in failed',
-        description: result.error.message,
+        description: error.message,
         variant: 'destructive',
       });
       return;
     }
 
-    if (result.redirected) return;
-
-    setIsLoading(false);
     onSuccess?.();
   };
 
