@@ -63,13 +63,17 @@ export const MemberAuthForm = ({ onSuccess }: MemberAuthFormProps) => {
       },
     });
     setIsLoading(false);
+
     if (error) {
       toast({
         title: 'Google sign in failed',
         description: error.message,
         variant: 'destructive',
       });
+      return;
     }
+
+    onSuccess?.();
   };
 
   const handleLogin = async (data: LoginFormData) => {
