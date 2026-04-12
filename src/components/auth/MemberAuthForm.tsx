@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
+import { lovable } from '@/integrations/lovable';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -56,20 +57,24 @@ export const MemberAuthForm = ({ onSuccess }: MemberAuthFormProps) => {
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: window.location.origin,
-      },
+    const result = await lovable.auth.signInWithOAuth('google', {
+      redirect_uri: window.location.origin,
     });
-    setIsLoading(false);
-    if (error) {
+
+    if (result.error) {
+      setIsLoading(false);
       toast({
         title: 'Google sign in failed',
-        description: error.message,
+        description: result.error.message,
         variant: 'destructive',
       });
+      return;
     }
+
+    if (result.redirected) return;
+
+    setIsLoading(false);
+    onSuccess?.();
   };
 
   const handleLogin = async (data: LoginFormData) => {
