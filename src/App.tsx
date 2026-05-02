@@ -13,6 +13,7 @@ import About from "./pages/About";
 import Admin from "./pages/Admin";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import Workout from "./pages/Workout";
 import NotFound from "./pages/NotFound";
 import Onboarding from "./pages/Onboarding";
 import GeneratingPlanPage from "./pages/GeneratingPlanPage";
@@ -41,6 +42,7 @@ const App = () => (
 
             {/* App */}
             <Route path="/app/dashboard" element={<Dashboard />} />
+            <Route path="/app/workout/:dayId" element={<Workout />} />
 
             {/* 404 — keep last */}
             <Route path="*" element={<NotFound />} />
