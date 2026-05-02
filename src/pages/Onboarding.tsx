@@ -28,7 +28,7 @@ export default function Onboarding() {
       setStep(step + 1);
     } else {
       dispatch({ type: 'COMPLETE_ONBOARDING' });
-      navigate('/app/dashboard');
+      navigate('/generating-plan');
     }
   };
 

@@ -1,264 +1,229 @@
-import { useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Layout } from '@/components/layout';
-import { MemberAuthProvider, useMemberAuth } from '@/hooks/useMemberAuth';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { 
-  User, 
-  Dumbbell, 
-  Apple, 
-  ClipboardCheck, 
-  TrendingUp,
-  LogOut,
-  Settings,
-  ChevronRight
-} from 'lucide-react';
+// ============================================================
+// IRON SOUL — Dashboard
+// src/pages/Dashboard.tsx
+// ============================================================
 
-const DashboardContent = () => {
+import { useNavigate } from 'react-router-dom';
+import { useAppStore, OnboardingAnswers } from '@/store/appStore';
+import {
+  Plan,
+  PlannedDay,
+  getNextTrainingDay,
+} from '@/features/training-engine/planGenerator';
+
+export default function Dashboard() {
   const navigate = useNavigate();
-  const { user, profile, loading, signOut } = useMemberAuth();
+  const { state } = useAppStore();
 
-  useEffect(() => {
-    if (!loading && !user) {
-      navigate('/login');
-    }
-  }, [user, loading, navigate]);
+  const answers = state.onboardData as OnboardingAnswers;
+  const plan = state.plan as unknown as Plan | null;
 
-  if (loading) {
+  // No plan? Send back to onboarding.
+  if (!plan || !answers.name) {
     return (
-      <Layout>
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        </div>
-      </Layout>
+      <div className="min-h-screen bg-[#0A0A0B] text-[#F4F4F5] flex flex-col items-center justify-center px-6">
+        <p className="text-[#A1A1AA] mb-6">No plan yet.</p>
+        <button
+          onClick={() => navigate('/onboarding')}
+          className="px-6 py-3 bg-[#B91C1C] hover:bg-[#991B1B] text-white rounded-md transition-colors"
+        >
+          Start onboarding
+        </button>
+      </div>
     );
   }
 
-  if (!user) {
-    return null;
+  const currentWeek = plan.weeks.find((w) => w.weekNumber === state.currentWeek);
+  const phase = currentWeek?.phase ?? 'Accumulation';
+  const nextDay = getNextTrainingDay(plan, state.currentWeek);
+
+  // Adherence: completed days / total non-rest days for this week
+  const totalTrainingDays =
+    currentWeek?.days.filter((d) => d.kind !== 'Rest').length ?? 0;
+  const completedThisWeek = currentWeek
+    ? currentWeek.days.filter(
+        (d) =>
+          d.kind !== 'Rest' &&
+          state.completedDays[`week${state.currentWeek}_${d.dayId}`]
+      ).length
+    : 0;
+  const adherencePct =
+    totalTrainingDays > 0
+      ? Math.round((completedThisWeek / totalTrainingDays) * 100)
+      : 0;
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0B] text-[#F4F4F5]">
+      {/* ─── Header ─── */}
+      <header className="border-b border-[#1F1F23]">
+        <div className="max-w-5xl mx-auto px-6 py-5 flex items-center justify-between">
+          <div>
+            <div className="text-xs text-[#71717A] uppercase tracking-wider mb-1">
+              Iron Soul
+            </div>
+            <div className="text-sm text-[#A1A1AA]">
+              {answers.name}
+            </div>
+          </div>
+          <button
+            onClick={() => navigate('/app/plan')}
+            className="text-sm text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors"
+          >
+            View plan →
+          </button>
+        </div>
+      </header>
+
+      {/* ─── Main ─── */}
+      <main className="max-w-5xl mx-auto px-6 py-10">
+        {/* Phase indicator */}
+        <div className="mb-10">
+          <div className="text-sm text-[#A1A1AA] mb-2">
+            Week {state.currentWeek} of 6 · {phase}
+          </div>
+          <h1 className="text-4xl font-bold tracking-tight">
+            {greetingForPhase(phase)}
+          </h1>
+        </div>
+
+        {/* Widget grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Today's Workout — spans 2 cols on desktop */}
+          <TodayCard
+            day={nextDay}
+            onStart={() =>
+              nextDay && navigate(`/app/workout/${nextDay.dayId}`)
+            }
+          />
+
+          {/* Cycle Progress */}
+          <StatCard
+            label="Cycle Progress"
+            primary={`Week ${state.currentWeek}`}
+            secondary={phase}
+            progressPct={(state.currentWeek / 6) * 100}
+          />
+
+          {/* Adherence */}
+          <StatCard
+            label="Adherence"
+            primary={`${adherencePct}%`}
+            secondary={`${completedThisWeek} of ${totalTrainingDays} sessions`}
+          />
+
+          {/* Streak */}
+          <StatCard
+            label="Streak"
+            primary={state.streak > 0 ? `${state.streak}` : '—'}
+            secondary={state.streak > 0 ? 'sessions in a row' : 'log a session to start'}
+          />
+
+          {/* Total Sessions */}
+          <StatCard
+            label="Total Sessions"
+            primary={`${state.sessions}`}
+            secondary={state.sessions === 0 ? 'fresh slate' : 'logged'}
+          />
+        </div>
+      </main>
+    </div>
+  );
+}
+
+// ─── Subcomponents ──────────────────────────────────────────────────────
+
+function greetingForPhase(phase: string): string {
+  switch (phase) {
+    case 'Accumulation':
+      return 'Build the base.';
+    case 'Overload':
+      return 'Push the load.';
+    case 'Peak':
+      return 'Test the limits.';
+    case 'Deload':
+      return 'Recover and reset.';
+    default:
+      return 'Train with structure.';
+  }
+}
+
+interface TodayCardProps {
+  day: PlannedDay | null;
+  onStart: () => void;
+}
+
+function TodayCard({ day, onStart }: TodayCardProps) {
+  if (!day) {
+    return (
+      <div className="md:col-span-2 bg-[#141417] border border-[#1F1F23] rounded-lg p-6 flex items-center justify-center">
+        <p className="text-[#A1A1AA]">Cycle complete.</p>
+      </div>
+    );
   }
 
-  const displayName = profile?.full_name || user.email?.split('@')[0] || 'Member';
-
-  const handleSignOut = async () => {
-    await signOut();
-    navigate('/');
-  };
-
-  return (
-    <Layout>
-      <div className="min-h-screen bg-background py-8 px-4">
-        <div className="max-w-6xl mx-auto space-y-8">
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-bold text-foreground">
-                Welcome back, <span className="text-primary">{displayName}</span>
-              </h1>
-              <p className="text-muted-foreground mt-1">
-                Here's your training overview
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm">
-                <Settings className="h-4 w-4 mr-2" />
-                Settings
-              </Button>
-              <Button variant="ghost" size="sm" onClick={handleSignOut}>
-                <LogOut className="h-4 w-4 mr-2" />
-                Sign Out
-              </Button>
-            </div>
-          </div>
-
-          {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card className="border-border/50 bg-card/50">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-full bg-primary/10">
-                    <Dumbbell className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">This Week</p>
-                    <p className="text-2xl font-bold">0 workouts</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-border/50 bg-card/50">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-full bg-green-500/10">
-                    <Apple className="h-6 w-6 text-green-500" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Daily Target</p>
-                    <p className="text-2xl font-bold">-- kcal</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-border/50 bg-card/50">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-full bg-blue-500/10">
-                    <ClipboardCheck className="h-6 w-6 text-blue-500" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Check-ins</p>
-                    <p className="text-2xl font-bold">0 completed</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-border/50 bg-card/50">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-full bg-purple-500/10">
-                    <TrendingUp className="h-6 w-6 text-purple-500" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Progress</p>
-                    <p className="text-2xl font-bold">Getting started</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Main Content Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Workout Plan */}
-            <Card className="lg:col-span-2 border-border/50 bg-card/50">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Dumbbell className="h-5 w-5 text-primary" />
-                  My Workout Plan
-                </CardTitle>
-                <CardDescription>
-                  Your personalized training schedule
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <div className="p-4 rounded-full bg-muted mb-4">
-                    <Dumbbell className="h-8 w-8 text-muted-foreground" />
-                  </div>
-                  <h3 className="text-lg font-semibold mb-2">No plan assigned yet</h3>
-                  <p className="text-muted-foreground mb-4 max-w-sm">
-                    Complete your intake questionnaire to get a personalized workout plan designed for your goals.
-                  </p>
-                  <Button asChild>
-                    <Link to="/intake">
-                      Complete Questionnaire
-                      <ChevronRight className="h-4 w-4 ml-1" />
-                    </Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Nutrition Targets */}
-            <Card className="border-border/50 bg-card/50">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Apple className="h-5 w-5 text-green-500" />
-                  Nutrition Targets
-                </CardTitle>
-                <CardDescription>
-                  Your daily macro goals
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="flex flex-col items-center justify-center py-8 text-center">
-                  <div className="p-4 rounded-full bg-muted mb-4">
-                    <Apple className="h-8 w-8 text-muted-foreground" />
-                  </div>
-                  <p className="text-muted-foreground text-sm">
-                    Targets will be calculated after your questionnaire is complete.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Weekly Check-in */}
-          <Card className="border-border/50 bg-card/50">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ClipboardCheck className="h-5 w-5 text-blue-500" />
-                Weekly Check-in
-              </CardTitle>
-              <CardDescription>
-                Track your progress and get plan adjustments
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
-                <div>
-                  <p className="font-medium">No check-ins due</p>
-                  <p className="text-sm text-muted-foreground">
-                    Your weekly check-in will be available after your plan starts.
-                  </p>
-                </div>
-                <Button variant="outline" disabled>
-                  Submit Check-in
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Profile Card */}
-          <Card className="border-border/50 bg-card/50">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5 text-primary" />
-                Profile Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Email</p>
-                  <p className="font-medium">{user.email}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Name</p>
-                  <p className="font-medium">{profile?.full_name || 'Not set'}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Phone</p>
-                  <p className="font-medium">{profile?.phone || 'Not set'}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Member Since</p>
-                  <p className="font-medium">
-                    {new Date(user.created_at).toLocaleDateString('en-IN', {
-                      month: 'long',
-                      year: 'numeric',
-                    })}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+  if (day.kind === 'Rest') {
+    return (
+      <div className="md:col-span-2 bg-[#141417] border border-[#1F1F23] rounded-lg p-6">
+        <div className="text-xs text-[#71717A] uppercase tracking-wider mb-2">
+          Today
+        </div>
+        <div className="text-2xl font-bold mb-2">Rest day</div>
+        <div className="text-sm text-[#A1A1AA]">
+          Recovery is part of the program.
         </div>
       </div>
-    </Layout>
-  );
-};
+    );
+  }
 
-const Dashboard = () => {
   return (
-    <MemberAuthProvider>
-      <DashboardContent />
-    </MemberAuthProvider>
-  );
-};
+    <div className="md:col-span-2 bg-[#141417] border border-[#1F1F23] rounded-lg p-6 flex flex-col">
+      <div className="text-xs text-[#71717A] uppercase tracking-wider mb-2">
+        Next session
+      </div>
+      <div className="text-2xl font-bold mb-1">{day.kind} day</div>
+      <div className="text-sm text-[#A1A1AA] mb-6">
+        {day.exercises.length} exercises · ~
+        {Math.round(
+          day.exercises.reduce((sum, e) => sum + e.sets * 60 + e.restSec * (e.sets - 1), 0) / 60
+        )}{' '}
+        min
+      </div>
 
-export default Dashboard;
+      <button
+        onClick={onStart}
+        className="w-full md:w-auto md:self-start px-6 py-3 bg-[#B91C1C] hover:bg-[#991B1B] text-white font-medium rounded-md transition-colors"
+      >
+        Start session
+      </button>
+    </div>
+  );
+}
+
+interface StatCardProps {
+  label: string;
+  primary: string;
+  secondary?: string;
+  progressPct?: number;
+}
+
+function StatCard({ label, primary, secondary, progressPct }: StatCardProps) {
+  return (
+    <div className="bg-[#141417] border border-[#1F1F23] rounded-lg p-6">
+      <div className="text-xs text-[#71717A] uppercase tracking-wider mb-2">
+        {label}
+      </div>
+      <div className="text-3xl font-semibold mb-1">{primary}</div>
+      {secondary && (
+        <div className="text-sm text-[#A1A1AA]">{secondary}</div>
+      )}
+      {progressPct !== undefined && (
+        <div className="mt-4 h-1 bg-[#1F1F23] rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[#B91C1C] transition-all duration-500"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}

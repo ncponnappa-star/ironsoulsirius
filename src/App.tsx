@@ -13,9 +13,9 @@ import About from "./pages/About";
 import Admin from "./pages/Admin";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
-import AppShell from "./pages/AppShell";
 import NotFound from "./pages/NotFound";
 import Onboarding from "./pages/Onboarding";
+import GeneratingPlanPage from "./pages/GeneratingPlanPage";
 
 const queryClient = new QueryClient();
 
@@ -27,16 +27,22 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
+            {/* Public marketing */}
             <Route path="/" element={<Index />} />
-            <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/programs" element={<Programs />} />
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/about" element={<About />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/app" element={<AppShell />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+
+            {/* Onboarding flow */}
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/generating-plan" element={<GeneratingPlanPage />} />
+
+            {/* App */}
+            <Route path="/app/dashboard" element={<Dashboard />} />
+
+            {/* 404 — keep last */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
