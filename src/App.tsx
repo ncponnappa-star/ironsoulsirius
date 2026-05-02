@@ -7,16 +7,13 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AppProvider } from "@/store/appStore";
 
 import Index from "./pages/Index";
-import Programs from "./pages/Programs";
-import Pricing from "./pages/Pricing";
-import About from "./pages/About";
-import Admin from "./pages/Admin";
 import Login from "./pages/Login";
+import Onboarding from "./pages/Onboarding";
+import GeneratingPlanPage from "./pages/GeneratingPlanPage";
 import Dashboard from "./pages/Dashboard";
 import Workout from "./pages/Workout";
 import NotFound from "./pages/NotFound";
-import Onboarding from "./pages/Onboarding";
-import GeneratingPlanPage from "./pages/GeneratingPlanPage";
+import Plan from "./pages/Plan";
 
 const queryClient = new QueryClient();
 
@@ -28,12 +25,8 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            {/* Public marketing */}
+            {/* Public */}
             <Route path="/" element={<Index />} />
-            <Route path="/programs" element={<Programs />} />
-            <Route path="/pricing" element={<Pricing />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/admin" element={<Admin />} />
             <Route path="/login" element={<Login />} />
 
             {/* Onboarding flow */}
@@ -42,6 +35,7 @@ const App = () => (
 
             {/* App */}
             <Route path="/app/dashboard" element={<Dashboard />} />
+            <Route path="/app/plan" element={<Plan />} />
             <Route path="/app/workout/:dayId" element={<Workout />} />
 
             {/* 404 — keep last */}

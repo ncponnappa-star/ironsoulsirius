@@ -1,18 +1,10 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/programs", label: "Programs" },
-  { href: "/about", label: "About" },
-  { href: "/pricing", label: "Pricing" },
-];
-
 export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const location = useLocation();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
@@ -25,34 +17,17 @@ export const Header = () => {
             </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                to={link.href}
-                className={`text-sm font-medium transition-colors hover:text-primary ${
-                  location.pathname === link.href
-                    ? "text-primary"
-                    : "text-muted-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-
           {/* Desktop CTA */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-6">
             <Link
               to="/login"
               className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
             >
               Sign In
             </Link>
-            <Link to="/intake">
+            <Link to="/onboarding">
               <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
-                Build My Plan
+                Start Free 6-Week Cycle
               </Button>
             </Link>
           </div>
@@ -71,20 +46,6 @@ export const Header = () => {
         {isMenuOpen && (
           <div className="md:hidden py-4 border-t border-border animate-fade-in">
             <nav className="flex flex-col gap-4">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  to={link.href}
-                  className={`text-base font-medium transition-colors hover:text-primary ${
-                    location.pathname === link.href
-                      ? "text-primary"
-                      : "text-muted-foreground"
-                  }`}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              ))}
               <Link
                 to="/login"
                 className="text-base font-medium text-muted-foreground hover:text-primary transition-colors"
@@ -92,9 +53,9 @@ export const Header = () => {
               >
                 Sign In
               </Link>
-              <Link to="/intake" onClick={() => setIsMenuOpen(false)}>
+              <Link to="/onboarding" onClick={() => setIsMenuOpen(false)}>
                 <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 mt-2">
-                  Build My Plan
+                  Start Free 6-Week Cycle
                 </Button>
               </Link>
             </nav>

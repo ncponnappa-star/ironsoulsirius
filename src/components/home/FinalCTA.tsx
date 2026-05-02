@@ -14,27 +14,27 @@ export const FinalCTA = () => {
         <div className="max-w-3xl mx-auto text-center">
           {/* Main CTA Content */}
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold text-foreground mb-6">
-            Stop guessing.{" "}
-            <span className="text-gradient">Start training with intent.</span>
+            Six weeks.{" "}
+            <span className="text-gradient">Real progression.</span>
           </h2>
           <p className="text-lg text-muted-foreground mb-10 max-w-xl mx-auto">
-            Take the first step toward structured, sustainable fitness. Complete your intake questionnaire and receive a plan built specifically for you.
+            Tell us your level, goal, and equipment. We'll build the plan and coach every session.
           </p>
 
           {/* CTA Button */}
-          <Link to="/intake">
-            <Button 
-              size="lg" 
+          <Link to="/onboarding">
+            <Button
+              size="lg"
               className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-gold animate-pulse-glow text-base px-10 py-6 h-auto"
             >
-              Build My Personalized Plan
+              Start Free 6-Week Cycle
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
           </Link>
 
           {/* Reassurance */}
           <p className="mt-6 text-sm text-muted-foreground">
-            No commitment required. Takes about 5 minutes.
+            Free. No credit card. ~2 minutes to your plan.
           </p>
         </div>
       </div>
